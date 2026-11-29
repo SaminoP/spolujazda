@@ -9,20 +9,24 @@ import webpush from 'web-push';
 
 let configured = false;
 
+// Netlify v2 funkcie: premenné čítame cez Netlify.env, so zálohou na process.env
+const env = k => { try { const v = globalThis.Netlify?.env?.get(k); if (v) return v; } catch {} return process.env[k]; };
+const seen = () => ['FIREBASE_SERVICE_ACCOUNT','VAPID_PUBLIC_KEY','VAPID_PRIVATE_KEY'].map(k => `${k}:${env(k) ? 'áno' : 'nie'}`).join(', ');
+
 export function admin() {
   if (!getApps().length) {
-    const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-    if (!raw || !raw.trim()) throw new Error(`Chýba premenná FIREBASE_SERVICE_ACCOUNT (dĺžka: ${raw ? raw.length : 'nenastavená'})`);
+    const raw = env('FIREBASE_SERVICE_ACCOUNT');
+    if (!raw || !raw.trim()) throw new Error(`Chýba premenná FIREBASE_SERVICE_ACCOUNT (dĺžka: ${raw ? raw.length : 'nenastavená'}; vidím: ${seen()})`);
     let cred;
     try { cred = JSON.parse(raw); }
     catch { throw new Error(`FIREBASE_SERVICE_ACCOUNT nie je platný JSON (dĺžka: ${raw.length}, začína znakom „${raw.trim()[0]}")`); }
     initializeApp({ credential: cert(cred) });
   }
   if (!configured) {
-    const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
+    const VAPID_PUBLIC_KEY = env('VAPID_PUBLIC_KEY'), VAPID_PRIVATE_KEY = env('VAPID_PRIVATE_KEY');
     if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) throw new Error('Chýbajú premenné VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY');
     // „subject" je adresa stránky (Netlify ju dodá v premennej URL) – žiadne osobné údaje
-    webpush.setVapidDetails(process.env.URL || 'https://spolujazda.netlify.app', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    webpush.setVapidDetails(env('URL') || 'https://spolujazda.netlify.app', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
     configured = true;
   }
   return { db: getFirestore(), auth: getAuth() };
