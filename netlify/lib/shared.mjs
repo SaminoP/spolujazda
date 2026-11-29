@@ -12,8 +12,11 @@ let configured = false;
 export function admin() {
   if (!getApps().length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-    if (!raw) throw new Error('Chýba premenná FIREBASE_SERVICE_ACCOUNT');
-    initializeApp({ credential: cert(JSON.parse(raw)) });
+    if (!raw || !raw.trim()) throw new Error(`Chýba premenná FIREBASE_SERVICE_ACCOUNT (dĺžka: ${raw ? raw.length : 'nenastavená'})`);
+    let cred;
+    try { cred = JSON.parse(raw); }
+    catch { throw new Error(`FIREBASE_SERVICE_ACCOUNT nie je platný JSON (dĺžka: ${raw.length}, začína znakom „${raw.trim()[0]}")`); }
+    initializeApp({ credential: cert(cred) });
   }
   if (!configured) {
     const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
