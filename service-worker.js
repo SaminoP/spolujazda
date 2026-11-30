@@ -1,9 +1,9 @@
 // Service worker: offline-first (app shell v predpamäti, stale-while-revalidate) + Web Push notifikácie
-const CACHE = 'spolujazda-v2';
+const CACHE = 'spolujazda-v3';
 const SHELL = [
   './', 'index.html', 'manifest.json', 'firebase-config.js', 'css/style.css',
   'js/app.js', 'js/util.js', 'js/store.js', 'js/legacy.js', 'js/calc.js', 'js/bind.js', 'js/ui.js', 'js/ride.js',
-  'js/fuel.js', 'js/ocr.js', 'js/history.js', 'js/stats.js', 'js/auto.js', 'js/sync.js', 'js/push.js', 'js/push-config.js', 'js/account.js',
+  'js/fuel.js', 'js/ocr.js', 'js/history.js', 'js/share.js', 'js/stats.js', 'js/auto.js', 'js/sync.js', 'js/push.js', 'js/push-config.js', 'js/account.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 const CDN = /(^|\.)(jsdelivr\.net|gstatic\.com|unpkg\.com)$/;
