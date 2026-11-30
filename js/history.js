@@ -4,7 +4,6 @@ import { $, esc, eur, n1, int, czk, fmtDate, fmtMonth } from './util.js';
 import { routeLabel, rideTotals, buildRide, rideToDraft, paxLabel } from './calc.js';
 import { mountRideForm } from './ride.js';
 import { mountFuelForm, fuelFromState, fuelToState, validateFuel } from './fuel.js';
-import { openShare } from './share.js';
 import { openSheet, confirmDialog, toast, viewImage } from './ui.js';
 
 let filter = 'all';
@@ -45,7 +44,7 @@ const rideCard = r => {
     </div>
     <div class="tags">${tags}</div>
     ${pay}
-    <div class="item-actions"><button type="button" class="chip" data-act="share">📣 Zdieľať</button><button type="button" class="chip" data-act="edit">✏️ Upraviť</button><button type="button" class="chip dng" data-act="del">🗑️ Zmazať</button></div>
+    <div class="item-actions"><button type="button" class="chip" data-act="edit">✏️ Upraviť</button><button type="button" class="chip dng" data-act="del">🗑️ Zmazať</button></div>
   </article>`;
 };
 
@@ -132,8 +131,6 @@ export function initHistory() {
       const all = bank.every(p => p.paid);
       bank.forEach(p => { p.paid = !all; if (all) p.moved = false; });
       store.upsert(it);
-    } else if (act === 'share') {
-      openShare(it);
     } else if (act === 'edit') {
       it.type === 'ride' ? editRide(it) : editFuel(it);
     } else if (act === 'del') {

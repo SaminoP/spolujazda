@@ -1,7 +1,7 @@
-// Zdieľanie jazdy do Facebook skupiny: zloží text príspevku, skopíruje ho a otvorí skupinu.
+// Záložka „Zdieľať": zloží text príspevku do Facebook skupiny, skopíruje ho a otvorí skupinu.
 // (Facebook už nedovoľuje aplikáciám pridávať príspevky do skupín, preto posledný krok – vloženie – spravíš ty.)
 import { $, esc, todayISO } from './util.js';
-import { openSheet, toast } from './ui.js';
+import { toast } from './ui.js';
 
 export const FB_GROUP_URL = 'https://www.facebook.com/groups/187052082815/';
 const DAYS = ['v nedeľu', 'v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu'];
@@ -19,15 +19,12 @@ export function shareText({ date, time, dir, via, seats }) {
   return `Čaute, ${day} (${d}.${m}.) mám voľné miesta${free} ${route}, odchod ${time}`.replace(/\s+,/g, ',').replace(/  +/g, ' ');
 }
 
-/** Otvorí okno na zloženie príspevku. `ride` je voliteľná jazda (predvyplní dátum a smer). */
-export function openShare(ride) {
+export function initShare() {
+  const root = $('#shareForm');
   const p = prefs();
-  const st = { date: ride?.date || todayISO(), time: p.time || '19:00', dir: ride?.dir === 'BP' ? 'BP' : 'PB', via: p.via ?? 'NMnV', seats: '', text: '', edited: false };
-  let root;
-  const rebuild = () => { if (!st.edited) { st.text = shareText(st); const t = $('#shText', root); if (t) t.value = st.text; } };
-  openSheet('Zdieľať jazdu na Facebook', body => {
-    root = body;
-    body.innerHTML = `
+  const st = { date: todayISO(), time: p.time || '19:00', dir: p.dir === 'BP' ? 'BP' : 'PB', via: p.via ?? 'NMnV', seats: '', edited: false };
+  root.innerHTML = `
+    <div class="card">
       <div class="grid2">
         <label class="lab"><span>Dátum</span><input class="field" id="shDate" type="date" value="${esc(st.date)}"></label>
         <label class="lab"><span>Odchod</span><input class="field" id="shTime" type="time" value="${esc(st.time)}"></label>
@@ -38,31 +35,36 @@ export function openShare(ride) {
       </div>
       <div class="grid2" style="margin-top:12px">
         <label class="lab"><span>Zastávka (voliteľné)</span><input class="field" id="shVia" value="${esc(st.via)}" placeholder="napr. NMnV" autocapitalize="none"></label>
-        <label class="lab"><span>Voľné miesta (voliteľné)</span><input class="field" id="shSeats" value="" placeholder="napr. 3" inputmode="numeric"></label>
+        <label class="lab"><span>Voľné miesta (voliteľné)</span><input class="field" id="shSeats" placeholder="napr. 3" inputmode="numeric"></label>
       </div>
+    </div>
+    <div class="card">
       <label class="lab"><span>Text príspevku (môžeš upraviť)</span><textarea class="field" id="shText" rows="4"></textarea></label>
-      ${navigator.share ? '<button type="button" class="btn ghost" id="shNative">↗ Zdieľať cez systém…</button>' : ''}
-      <p class="muted">Text sa skopíruje a otvorí sa skupina. Tam ho už len vlož do nového príspevku.</p>`;
-    $('#shText', body).value = shareText(st);
-    const upd = () => { st.date = $('#shDate', body).value || st.date; st.time = $('#shTime', body).value || st.time; st.via = $('#shVia', body).value.trim(); st.seats = $('#shSeats', body).value.trim(); st.edited = false; rebuild(); };
-    ['shDate', 'shTime', 'shVia', 'shSeats'].forEach(id => $('#' + id, body).addEventListener('input', upd));
-    $('#shText', body).addEventListener('input', e => { st.edited = true; st.text = e.target.value; });
-    $('#shDir', body).addEventListener('click', e => {
-      const b = e.target.closest('[data-dir]');
-      if (!b) return;
-      st.dir = b.dataset.dir; st.edited = false;
-      body.querySelectorAll('#shDir button').forEach(x => x.classList.toggle('on', x === b));
-      rebuild();
-    });
-    $('#shNative', body)?.addEventListener('click', () => navigator.share({ text: $('#shText', body).value }).catch(() => {}));
-  }, {
-    saveLabel: '📋 Kopírovať a otvoriť skupinu',
-    onSave() {
-      const text = $('#shText', root).value;
-      savePrefs({ time: st.time, via: st.via });
-      const done = () => toast('Text skopírovaný – vlož ho do príspevku');
-      (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(done, () => toast('Text skopíruj ručne z poľa', 'err'));
-      window.open(FB_GROUP_URL, '_blank', 'noopener');
-    },
+      <p class="muted">Text sa skopíruje a otvorí sa skupina. Tam ho už len vlož do nového príspevku.</p>
+    </div>
+    <div class="actions">
+      ${navigator.share ? '<button type="button" class="btn ghost" id="shNative">↗ Zdieľať…</button>' : ''}
+      <button type="button" class="btn" id="shGo">📋 Kopírovať a otvoriť skupinu</button>
+    </div>`;
+  const text = $('#shText', root);
+  const rebuild = () => { if (!st.edited) text.value = shareText(st); };
+  const upd = () => { st.date = $('#shDate', root).value || st.date; st.time = $('#shTime', root).value || st.time; st.via = $('#shVia', root).value.trim(); st.seats = $('#shSeats', root).value.trim(); st.edited = false; rebuild(); };
+  ['shDate', 'shTime', 'shVia', 'shSeats'].forEach(id => $('#' + id, root).addEventListener('input', upd));
+  text.addEventListener('input', () => { st.edited = true; });
+  $('#shDir', root).addEventListener('click', e => {
+    const b = e.target.closest('[data-dir]');
+    if (!b) return;
+    st.dir = b.dataset.dir; st.edited = false;
+    root.querySelectorAll('#shDir button').forEach(x => x.classList.toggle('on', x === b));
+    rebuild();
   });
+  $('#shNative', root)?.addEventListener('click', () => navigator.share({ text: text.value }).catch(() => {}));
+  $('#shGo', root).addEventListener('click', () => {
+    savePrefs({ time: st.time, via: st.via, dir: st.dir });
+    (navigator.clipboard?.writeText(text.value) ?? Promise.reject()).then(
+      () => toast('Text skopírovaný – vlož ho do príspevku'),
+      () => toast('Text skopíruj ručne z poľa', 'err'));
+    window.open(FB_GROUP_URL, '_blank', 'noopener');
+  });
+  rebuild();
 }

@@ -6,10 +6,11 @@ import { initHistory, renderHistory, editRideById } from './history.js';
 import { startAuto, tick } from './auto.js';
 import { initStats, renderStats } from './stats.js';
 import { initAccount, gateAuth } from './account.js';
+import { initShare } from './share.js';
 import * as sync from './sync.js';
 import { $, $$, vibrate } from './util.js';
 
-const TABS = ['ride', 'fuel', 'history', 'stats'];
+const TABS = ['ride', 'fuel', 'history', 'share', 'stats'];
 
 function go(name, { fromUser = false } = {}) {
   if (!TABS.includes(name)) name = 'ride';
@@ -55,6 +56,7 @@ initRide();
 initFuel();
 initHistory();
 initStats();
+initShare();
 initAccount();
 
 store.subscribe(() => {

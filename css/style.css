@@ -64,7 +64,7 @@ p.muted { margin: 8px 0; }
   background: rgba(18, 19, 23, .85); border: 1px solid var(--line); border-radius: 28px;
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
 }
-.rail button { width: 54px; height: 64px; border-radius: 23px; font-size: 25px; line-height: 1; display: grid; place-items: center; filter: grayscale(1); opacity: .5; transition: all .25s var(--ease); }
+.rail button { width: 54px; height: 56px; border-radius: 23px; font-size: 25px; line-height: 1; display: grid; place-items: center; filter: grayscale(1); opacity: .5; transition: all .25s var(--ease); }
 .rail button.on { filter: none; opacity: 1; background: var(--accent); box-shadow: 0 6px 22px -6px rgba(200, 255, 62, .55); }
 .rail button.on span { filter: grayscale(0) brightness(.2); }
 .rail button:active { transform: scale(.92); }
@@ -364,3 +364,4 @@ select.field { background-image: none; }
 .auth-logo { width: 72px; height: 72px; border-radius: 20px; }
 .auth-alert { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; background: rgba(255, 107, 94, .14); color: var(--red); }
 .auth-alert.ok { background: rgba(200, 255, 62, .12); color: var(--accent); }
+.actions > .btn:only-child { grid-column: 1 / -1; }
